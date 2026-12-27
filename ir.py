@@ -3,7 +3,7 @@ import time
     
 
 #assign the pin
-ir = Pin(5,Pin.IN)
+ir = Pin(4  ,Pin.IN)
 
 #define count , Max , buffer
 count = 0
@@ -11,13 +11,11 @@ MAX = 100
 buffer = [0]*MAX
 
 class IRException(Exception):
-    def __init__(self,message):
-        super().__init__(message)
-
+    pass
 
 
 class decodeReturn:
-    def __init__(self,error=False,message=None,decoded=None,addr=None):
+    def __init__(self,message=None,decoded=None,addr=None):
         self.message=message
         self.decoded=decoded
         self.addr=addr
@@ -30,7 +28,7 @@ def on_edge(pin:Pin):
         count+=1
     
 
-#attach handler to the interupt
+#attach handler to the interrupt
 ir.irq(trigger=Pin.IRQ_FALLING|Pin.IRQ_RISING,handler=on_edge)
 
 
@@ -45,7 +43,7 @@ def decode(buffer,n)->decodeReturn:
     if n == 4:
         return decodeReturn(message="repeat") 
     elif n<68:
-        raise IRException("less then 67 edges")
+        raise IRException("fewer than 68 edges")
     d_buf = [time.ticks_diff(buffer[i],buffer[i-1]) for i in range(1,n)]
     if not _start(d_buf[:2]):
         raise IRException("start bit didn't match")
@@ -55,13 +53,13 @@ def decode(buffer,n)->decodeReturn:
         if _near(d,1687):
             bits |= (1<<i)
         elif not _near(d,562):
-            raise IRException("{i}th bit corrupted")
+            raise IRException(f"{i}th bit corrupted")
         
     addr,addr_inv = bits & 0xFF, (bits>>8) & 0xFF
     cmd,cmd_inv = (bits>>16) & 0xFF, (bits>>24) & 0xFF
     
     if cmd ^ cmd_inv != 0xFF: raise IRException("cmd inverse didn't match")
-    if addr ^ addr_inv != 0xFF: raise IRException("addr inverse didn't match")
+    if addr ^ addr_inv != 0xFF: addr = addr_inv << 8 | addr
     
     return decodeReturn(decoded=cmd,addr=addr)
     
@@ -70,7 +68,7 @@ def decode(buffer,n)->decodeReturn:
 def main():
     global count
     print("press a button")
-    #create a infinite loop
+    #create an infinite loop
     while True:
         #check if the button signal has ended
         if count>0 and time.ticks_diff(time.ticks_us(),buffer[count-1])>20_000:
@@ -88,7 +86,7 @@ def main():
                     count=0
                     ir.irq(trigger=Pin.IRQ_FALLING|Pin.IRQ_RISING,handler=on_edge)      
             except IRException as e:
-                print(f"error:{e}, message:{e.message}")
+                print(f"error:{e}")
                 count=0
                 
         time.sleep_ms(5)
