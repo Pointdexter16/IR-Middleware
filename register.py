@@ -23,8 +23,10 @@ def add_codes(code_file="codes.json"):
     codes = load_codes(code_file)
     cmd_gen=main()
     for cmd,addr in cmd_gen:
-        button = input(f"enter which button belongs to this code {cmd}: ")
+        button = input(f"enter which button belongs to this code {cmd}: ").strip()
         # add null / empty string check
+        if button=="":
+            raise ValueError("Cannot enter an empty string")
         codes[button] = [addr,cmd] # make this dic with keys addr and cmd
         if not write_codes(codes,code_file):
             break
