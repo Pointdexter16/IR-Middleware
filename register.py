@@ -24,7 +24,8 @@ def add_codes(code_file="codes.json"):
     cmd_gen=main()
     for cmd,addr in cmd_gen:
         button = input(f"enter which button belongs to this code {cmd}: ")
-        codes[button] = [addr,cmd]
+        # add null / empty string check
+        codes[button] = [addr,cmd] # make this dic with keys addr and cmd
         if not write_codes(codes,code_file):
             break
         if input("press q to quit: ").lower() == "q":
