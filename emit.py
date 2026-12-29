@@ -1,14 +1,14 @@
 # platfrom check , test cases
 #test case yet to be done
-import platform
-sys_arch, _ = platform.architecture()
+import sys
+
 class Platform:
     @staticmethod
-    def check(arch: str)-> bool:
-        if arch=="64bit":
+    def check()-> bool:
+        if sys.maxsize > 2**32:
             print("Using framework for 64 bit architecture")
             return True
-        elif arch=="32bit":
+        elif sys.maxsize < 2**32:
             print("using framework for 32 bit architecture")
             return False
         else:
@@ -21,7 +21,7 @@ def arch_32():
     ...
 
 def main():
-    current_arch=Platform.check(sys_arch)
+    current_arch=Platform.check()
     if current_arch:
         arch_64()
     else:
