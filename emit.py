@@ -32,12 +32,11 @@ def send_signal(pwm , durations ):    #AI
     pwm.duty_u16(0)
 
 
-def nec_duration(addr, cmd):    #AI
+def nec_duration(addr, cmd, standard_protocol = True ):    #AI
     """Times in microseconds, alternating carrier on / off, starting with on."""
-    if addr <= 0xFF:  # standard NEC: address + inverse
+    if standard_protocl and addr <= 0xFF:  # standard NEC: address + inverse
         addr |= (addr ^ 0xFF) << 8
     bits = addr | (cmd << 16) | ((cmd ^ 0xFF) << 24)
-
     durations = [9000, 4500]  # header
     for i in range(32):  # least significant bit first
         durations.append(562)
